@@ -73,7 +73,7 @@ python outputs\nocc_thuemorse.py 5 --single --positive-nf --limit 0
 
 ## de Bruijn
 
-`outputs/nocc_debruijn.py` は Python スクリプトなので、コンパイルは不要です。alphabet size `k` と order `m` を指定して実行します。
+`outputs/nocc_debruijn.py` はalphabet size `k` と order `m` を指定して実行します。
 
 ```powershell
 python outputs\nocc_debruijn.py 2 3
