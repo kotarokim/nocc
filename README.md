@@ -2,7 +2,7 @@
 
 NOcc (net occurrences) を調べるための Python スクリプト集です。
 
-NOcc は論文 "R-enum Revisited" の定義に合わせています。repeat `x` の出現のうち、別のより長い repeat の出現区間に覆われないものを `NOcc(x)` とし、`NF(x) = |NOcc(x)|` として数えます。空文字も扱い、空文字の `NOcc` / `NF` は別列で表示します。
+NOcc repeat `x` の出現のうち、別のより長い repeat の出現区間に覆われないものを `NOcc(x)` とし、`NF(x) = |NOcc(x)|` として数えます。空文字も扱い、空文字の `NOcc` / `NF` は別列で表示します。
 
 外部ライブラリは不要です。Python 3.10 以降で動きます。
 
