@@ -3,7 +3,7 @@
 
 Two modes are supported:
   circular: treat each de Bruijn sequence as a circular string, without '$'.
-  linear: append the first two characters and then '$'.
+  linear: append the first m-1 characters and then '$'.
 
 By default, rotations of the same circular de Bruijn sequence are represented
 by every rotation.  Use --canonical-only to output only the lexicographically
@@ -316,7 +316,7 @@ def build_rows(args: argparse.Namespace) -> list[dict]:
                 transform = bwt(text, sentinel=False)
                 infos = net_occurrences_circular(text, args.position_base)
             else:
-                text = sequence + sequence[:2] + SENTINEL
+                text = sequence + sequence[: max(args.order - 1, 0)] + SENTINEL
                 transform = bwt_complete_text(text)
                 infos = net_occurrences_linear(text, args.position_base)
             summary = summarize_infos(infos)
@@ -423,7 +423,7 @@ def main() -> int:
         "--mode",
         choices=["circular", "linear", "both"],
         default="both",
-        help="circular: no '$'; linear: append first two characters and '$'; default: both",
+        help="circular: no '$'; linear: append first m-1 characters and '$'; default: both",
     )
     parser.add_argument(
         "--include-rotations",
