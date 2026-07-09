@@ -122,9 +122,10 @@ python outputs\nocc_debruijn.py 2 3 --csv outputs\debruijn.csv
 | `BWT+$ runs` / `BWT runs` | 終端記号あり / なしの BWT の連数 |
 | `runs` | de Bruijn 表での BWT の連数 |
 | `repeats` | 空文字を含めた repeat 数 |
-| `NF>0 incl empty` | `NF > 0` の文字列数。空文字を含む |
-| `NF>0 excl empty` | `NF > 0` の文字列数。空文字を除く |
+| `NF>0 incl empty` | Fibonacci / Thue-Morse 表での `NF > 0` の文字列数。空文字を含む |
+| `NF>0 excl empty` | Fibonacci / Thue-Morse 表での `NF > 0` の文字列数。空文字を除く |
 | `NOcc total incl empty` | NOcc 合計。空文字を含む |
 | `NOcc total excl empty` | NOcc 合計。空文字を除く |
 | `empty NF` | 空文字の net frequency |
 | `empty NOcc` | 空文字の NOcc 位置 |
+| `NOcc positions` | de Bruijn 表での NOcc になる出現開始位置 |
