@@ -73,7 +73,7 @@ python outputs\nocc_thuemorse.py 5 --single --positive-nf --limit 0
 
 ## de Bruijn
 
-alphabet size `k` と order `m` を入力すると、de Bruijn 列 `B(k, m)` を列挙して、BWT、BWT の連数、NOcc を表形式で出力します。標準出力では、各モードごとに BWT の連数が最小・最大になる行だけを表示します。
+alphabet size `k` と order `m` を入力すると、de Bruijn 列 `B(k, m)` を列挙して、BWT、BWT の連数、NOcc を表形式で出力します。標準出力では、各モードごとに BWT の連数が最小・最大になる代表行を 1 行ずつ表示し、同じ run 数を持つ行数を `case count` に表示します。
 
 ```powershell
 python outputs\nocc_debruijn.py 2 3
@@ -83,6 +83,12 @@ python outputs\nocc_debruijn.py 2 3
 
 ```powershell
 python outputs\nocc_debruijn.py 2 3 --all
+```
+
+最小・最大の run 数を達成する行をすべて表示する場合:
+
+```powershell
+python outputs\nocc_debruijn.py 2 3 --extreme-all
 ```
 
 代表元だけに絞る場合:
@@ -127,6 +133,7 @@ python outputs\nocc_debruijn.py 2 3 --csv outputs\debruijn.csv
 | --- | --- |
 | `BWT+$ runs` / `BWT runs` | 終端記号あり / なしの BWT の連数 |
 | `run case` | de Bruijn 表で、その行が BWT 連数の `min` / `max` のどちらに該当するか |
+| `case count` | de Bruijn 表の標準出力で、同じ `run case` に該当する行数 |
 | `runs` | de Bruijn 表での BWT の連数 |
 | `repeats` | 空文字を含めた repeat 数 |
 | `NOcc total incl empty` | NOcc 合計。空文字を含む |
