@@ -367,22 +367,48 @@ def select_extreme_run_rows(rows: list[dict]) -> list[dict]:
             continue
         min_runs = min(row["runs"] for row in mode_rows)
         max_runs = max(row["runs"] for row in mode_rows)
-        for row in mode_rows:
-            labels = []
-            if row["runs"] == min_runs:
-                labels.append("min")
-            if row["runs"] == max_runs:
-                labels.append("max")
-            if labels:
-                copied = dict(row)
-                copied["run_case"] = ",".join(labels)
-                selected.append(copied)
+        for run_case, target_runs in [("min", min_runs), ("max", max_runs)]:
+            for row in mode_rows:
+                if row["runs"] == target_runs:
+                    copied = dict(row)
+                    copied["run_case"] = run_case
+                    selected.append(copied)
+    return selected
+
+
+def select_extreme_representative_rows(rows: list[dict]) -> list[dict]:
+    selected = []
+    modes = []
+    for row in rows:
+        if row["mode"] not in modes:
+            modes.append(row["mode"])
+
+    for mode in modes:
+        mode_rows = [row for row in rows if row["mode"] == mode]
+        if not mode_rows:
+            continue
+
+        min_runs = min(row["runs"] for row in mode_rows)
+        max_runs = max(row["runs"] for row in mode_rows)
+        min_rows = [row for row in mode_rows if row["runs"] == min_runs]
+        max_rows = [row for row in mode_rows if row["runs"] == max_runs]
+
+        min_representative = dict(min_rows[0])
+        min_representative["run_case"] = "min"
+        min_representative["run_case_count"] = len(min_rows)
+        selected.append(min_representative)
+
+        max_representative = dict(max_rows[0])
+        max_representative["run_case"] = "max"
+        max_representative["run_case_count"] = len(max_rows)
+        selected.append(max_representative)
     return selected
 
 
 def print_one_table(rows: list[dict], hide_sequence: bool) -> None:
     headers = [
         "run case",
+        "case count",
         "mode",
         "id",
         "sequence",
@@ -400,6 +426,7 @@ def print_one_table(rows: list[dict], hide_sequence: bool) -> None:
     ]
     keys = [
         "run_case",
+        "run_case_count",
         "mode",
         "id",
         "sequence",
@@ -419,6 +446,10 @@ def print_one_table(rows: list[dict], hide_sequence: bool) -> None:
         idx = keys.index("run_case")
         del keys[idx]
         del headers[idx]
+    if not any("run_case_count" in row for row in rows):
+        idx = keys.index("run_case_count")
+        del keys[idx]
+        del headers[idx]
     if hide_sequence:
         idx = keys.index("sequence")
         del keys[idx]
@@ -435,11 +466,28 @@ def print_one_table(rows: list[dict], hide_sequence: bool) -> None:
         print(" | ".join(row[i].ljust(widths[i]) for i in range(len(headers))))
 
 
-def print_table(rows: list[dict], hide_sequence: bool) -> None:
+def print_table(rows: list[dict], hide_sequence: bool, split_cases: bool = False) -> None:
     modes = []
     for row in rows:
         if row["mode"] not in modes:
             modes.append(row["mode"])
+
+    if split_cases:
+        first = True
+        for mode in modes:
+            mode_rows = [row for row in rows if row["mode"] == mode]
+            cases = []
+            for row in mode_rows:
+                if row.get("run_case") not in cases:
+                    cases.append(row.get("run_case"))
+            for case in cases:
+                if not first:
+                    print()
+                first = False
+                case_rows = [row for row in mode_rows if row.get("run_case") == case]
+                print(f"{mode} {case}")
+                print_one_table(case_rows, hide_sequence)
+        return
 
     for index, mode in enumerate(modes):
         if index > 0:
@@ -494,21 +542,37 @@ def main() -> int:
     parser.add_argument(
         "--all",
         action="store_true",
-        help="show all enumerated rows; default shows only min/max BWT-run rows per mode",
+        help="show all enumerated rows",
+    )
+    parser.add_argument(
+        "--extreme-all",
+        action="store_true",
+        help="show every row attaining the min/max BWT-run value; default shows one representative and a count",
     )
     parser.add_argument("--json", action="store_true", help="print JSON instead of a text table")
     parser.add_argument("--csv", help="write the table to this CSV file")
 
     args = parser.parse_args()
+    if args.all and args.extreme_all:
+        parser.error("--all and --extreme-all cannot be used together")
+
     rows = build_rows(args)
-    output_rows = rows if args.all else select_extreme_run_rows(rows)
+    split_cases = False
+    if args.all:
+        output_rows = rows
+    elif args.extreme_all:
+        output_rows = select_extreme_run_rows(rows)
+        split_cases = True
+    else:
+        output_rows = select_extreme_representative_rows(rows)
+        split_cases = True
 
     if args.csv:
         write_csv(args.csv, output_rows)
     if args.json:
         print(json.dumps({"rows": output_rows}, ensure_ascii=False, indent=2))
     else:
-        print_table(output_rows, args.hide_sequence)
+        print_table(output_rows, args.hide_sequence, split_cases=split_cases)
         if args.csv:
             print()
             print(f"CSV written: {args.csv}")
