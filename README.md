@@ -129,8 +129,6 @@ python outputs\nocc_debruijn.py 2 3 --csv outputs\debruijn.csv
 | `run case` | de Bruijn 表で、その行が BWT 連数の `min` / `max` のどちらに該当するか |
 | `runs` | de Bruijn 表での BWT の連数 |
 | `repeats` | 空文字を含めた repeat 数 |
-| `NF>0 incl empty` | Fibonacci / Thue-Morse 表での `NF > 0` の文字列数。空文字を含む |
-| `NF>0 excl empty` | Fibonacci / Thue-Morse 表での `NF > 0` の文字列数。空文字を除く |
 | `NOcc total incl empty` | NOcc 合計。空文字を含む |
 | `NOcc total excl empty` | NOcc 合計。空文字を除く |
 | `empty NF` | 空文字の net frequency |
