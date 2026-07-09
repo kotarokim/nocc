@@ -1,1 +1,130 @@
 # nocc
+
+NOcc (net occurrences) を調べるための Python スクリプト集です。
+
+NOcc は論文 "R-enum Revisited" の定義に合わせています。repeat `x` の出現のうち、別のより長い repeat の出現区間に覆われないものを `NOcc(x)` とし、`NF(x) = |NOcc(x)|` として数えます。空文字も扱い、空文字の `NOcc` / `NF` は別列で表示します。
+
+外部ライブラリは不要です。Python 3.10 以降で動きます。
+
+## Files
+
+| file | target string |
+| --- | --- |
+| `outputs/nocc_fibonacci.py` | Fibonacci 文字列 |
+| `outputs/nocc_thuemorse.py` | Thue-Morse 文字列 |
+| `outputs/nocc_debruijn.py` | de Bruijn 列 |
+
+## Fibonacci
+
+`n` を入力すると、1 番目から `n` 番目までの Fibonacci 文字列について表を出力します。
+
+```powershell
+python outputs\nocc_fibonacci.py 6
+```
+
+定義:
+
+```text
+F1 = a
+F2 = ab
+Fn = F(n-1) + F(n-2)
+```
+
+NOcc の出現文字列と位置も表示する場合:
+
+```powershell
+python outputs\nocc_fibonacci.py 6 --show-strings
+```
+
+`n` 番目だけ詳細表示する場合:
+
+```powershell
+python outputs\nocc_fibonacci.py 6 --single --positive-nf --limit 0
+```
+
+## Thue-Morse
+
+`n` を入力すると、1 番目から `n` 番目までの Thue-Morse 文字列について表を出力します。
+
+```powershell
+python outputs\nocc_thuemorse.py 5
+```
+
+定義:
+
+```text
+T1 = a
+T(n+1) = mu(Tn)
+mu(a) = ab
+mu(b) = ba
+```
+
+NOcc の出現文字列と位置も表示する場合:
+
+```powershell
+python outputs\nocc_thuemorse.py 5 --show-strings
+```
+
+`n` 番目だけ詳細表示する場合:
+
+```powershell
+python outputs\nocc_thuemorse.py 5 --single --positive-nf --limit 0
+```
+
+## de Bruijn
+
+alphabet size `k` と order `m` を入力すると、de Bruijn 列 `B(k, m)` を列挙して、BWT、BWT の連数、NOcc を表形式で出力します。
+
+```powershell
+python outputs\nocc_debruijn.py 2 3
+```
+
+標準では、列挙できる全回転を表示します。代表元だけに絞る場合:
+
+```powershell
+python outputs\nocc_debruijn.py 2 3 --canonical-only
+```
+
+モード:
+
+| mode | text used for computation |
+| --- | --- |
+| `circular` | de Bruijn 列を環状文字列として扱う。終端記号 `$` は付けない |
+| `linear` | `sequence + sequence[:2] + "$"` を線形文字列として扱う |
+
+片方のモードだけ表示する場合:
+
+```powershell
+python outputs\nocc_debruijn.py 2 3 --mode circular
+python outputs\nocc_debruijn.py 2 3 --mode linear
+```
+
+`NOcc positions` 列には、NOcc になる出現開始位置だけを表示します。空文字の NOcc 位置も含めたい場合:
+
+```powershell
+python outputs\nocc_debruijn.py 2 3 --include-empty
+```
+
+## CSV / JSON
+
+各スクリプトは CSV と JSON 出力に対応しています。
+
+```powershell
+python outputs\nocc_fibonacci.py 6 --csv outputs\fibonacci.csv
+python outputs\nocc_thuemorse.py 5 --json
+python outputs\nocc_debruijn.py 2 3 --csv outputs\debruijn.csv
+```
+
+## Common Output Columns
+
+| column | meaning |
+| --- | --- |
+| `BWT+$ runs` / `BWT runs` | 終端記号あり / なしの BWT の連数 |
+| `runs` | de Bruijn 表での BWT の連数 |
+| `repeats` | 空文字を含めた repeat 数 |
+| `NF>0 incl empty` | `NF > 0` の文字列数。空文字を含む |
+| `NF>0 excl empty` | `NF > 0` の文字列数。空文字を除く |
+| `NOcc total incl empty` | NOcc 合計。空文字を含む |
+| `NOcc total excl empty` | NOcc 合計。空文字を除く |
+| `empty NF` | 空文字の net frequency |
+| `empty NOcc` | 空文字の NOcc 位置 |
