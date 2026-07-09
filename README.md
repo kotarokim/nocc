@@ -73,13 +73,19 @@ python outputs\nocc_thuemorse.py 5 --single --positive-nf --limit 0
 
 ## de Bruijn
 
-alphabet size `k` と order `m` を入力すると、de Bruijn 列 `B(k, m)` を列挙して、BWT、BWT の連数、NOcc を表形式で出力します。
+alphabet size `k` と order `m` を入力すると、de Bruijn 列 `B(k, m)` を列挙して、BWT、BWT の連数、NOcc を表形式で出力します。標準出力では、各モードごとに BWT の連数が最小・最大になる行だけを表示します。
 
 ```powershell
 python outputs\nocc_debruijn.py 2 3
 ```
 
-標準では、列挙できる全回転を表示します。代表元だけに絞る場合:
+内部では、標準で列挙できる全回転を扱います。表にも全行を表示する場合:
+
+```powershell
+python outputs\nocc_debruijn.py 2 3 --all
+```
+
+代表元だけに絞る場合:
 
 ```powershell
 python outputs\nocc_debruijn.py 2 3 --canonical-only
@@ -90,7 +96,7 @@ python outputs\nocc_debruijn.py 2 3 --canonical-only
 | mode | text used for computation |
 | --- | --- |
 | `circular` | de Bruijn 列を環状文字列として扱う。終端記号 `$` は付けない |
-| `linear` | `sequence + sequence[:2] + "$"` を線形文字列として扱う |
+| `linear` | `sequence + sequence[:m-1] + "$"` を線形文字列として扱う |
 
 片方のモードだけ表示する場合:
 
@@ -120,6 +126,7 @@ python outputs\nocc_debruijn.py 2 3 --csv outputs\debruijn.csv
 | column | meaning |
 | --- | --- |
 | `BWT+$ runs` / `BWT runs` | 終端記号あり / なしの BWT の連数 |
+| `run case` | de Bruijn 表で、その行が BWT 連数の `min` / `max` のどちらに該当するか |
 | `runs` | de Bruijn 表での BWT の連数 |
 | `repeats` | 空文字を含めた repeat 数 |
 | `NF>0 incl empty` | Fibonacci / Thue-Morse 表での `NF > 0` の文字列数。空文字を含む |

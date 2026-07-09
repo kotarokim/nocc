@@ -343,14 +343,46 @@ def write_csv(path: str, rows: Iterable[dict]) -> None:
     rows = list(rows)
     if not rows:
         return
+    fieldnames = list(rows[0].keys())
+    for row in rows[1:]:
+        for key in row.keys():
+            if key not in fieldnames:
+                fieldnames.append(key)
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(fh, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
 
 
+def select_extreme_run_rows(rows: list[dict]) -> list[dict]:
+    selected = []
+    modes = []
+    for row in rows:
+        if row["mode"] not in modes:
+            modes.append(row["mode"])
+
+    for mode in modes:
+        mode_rows = [row for row in rows if row["mode"] == mode]
+        if not mode_rows:
+            continue
+        min_runs = min(row["runs"] for row in mode_rows)
+        max_runs = max(row["runs"] for row in mode_rows)
+        for row in mode_rows:
+            labels = []
+            if row["runs"] == min_runs:
+                labels.append("min")
+            if row["runs"] == max_runs:
+                labels.append("max")
+            if labels:
+                copied = dict(row)
+                copied["run_case"] = ",".join(labels)
+                selected.append(copied)
+    return selected
+
+
 def print_one_table(rows: list[dict], hide_sequence: bool) -> None:
     headers = [
+        "run case",
         "mode",
         "id",
         "sequence",
@@ -367,6 +399,7 @@ def print_one_table(rows: list[dict], hide_sequence: bool) -> None:
         "NOcc positions",
     ]
     keys = [
+        "run_case",
         "mode",
         "id",
         "sequence",
@@ -382,12 +415,16 @@ def print_one_table(rows: list[dict], hide_sequence: bool) -> None:
         "empty_NOcc",
         "NOcc_positions",
     ]
+    if not any("run_case" in row for row in rows):
+        idx = keys.index("run_case")
+        del keys[idx]
+        del headers[idx]
     if hide_sequence:
         idx = keys.index("sequence")
         del keys[idx]
         del headers[idx]
 
-    string_rows = [[str(row[key]) for key in keys] for row in rows]
+    string_rows = [[str(row.get(key, "")) for key in keys] for row in rows]
     widths = [
         max(len(headers[i]), *(len(row[i]) for row in string_rows))
         for i in range(len(headers))
@@ -454,18 +491,24 @@ def main() -> int:
         help="maximum canonical cycles to enumerate; default: 10000",
     )
     parser.add_argument("--hide-sequence", action="store_true", help="omit the sequence column")
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="show all enumerated rows; default shows only min/max BWT-run rows per mode",
+    )
     parser.add_argument("--json", action="store_true", help="print JSON instead of a text table")
     parser.add_argument("--csv", help="write the table to this CSV file")
 
     args = parser.parse_args()
     rows = build_rows(args)
+    output_rows = rows if args.all else select_extreme_run_rows(rows)
 
     if args.csv:
-        write_csv(args.csv, rows)
+        write_csv(args.csv, output_rows)
     if args.json:
-        print(json.dumps({"rows": rows}, ensure_ascii=False, indent=2))
+        print(json.dumps({"rows": output_rows}, ensure_ascii=False, indent=2))
     else:
-        print_table(rows, args.hide_sequence)
+        print_table(output_rows, args.hide_sequence)
         if args.csv:
             print()
             print(f"CSV written: {args.csv}")
